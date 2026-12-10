@@ -43,6 +43,7 @@ sap.ui.define([
           await this.refreshUnreadCount();
         }
       } catch (e) {
+        models.clearAuthToken();
         oSession.setProperty("/authenticated", false);
         oSession.setProperty("/user", null);
         oSession.setProperty("/navItems", []);

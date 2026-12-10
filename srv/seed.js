@@ -12,9 +12,29 @@ async function seedDatabase(force = false) {
     AuditLogs
   } = getDbEntities(db);
 
+  const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || 'admin@campusassist.edu').trim().toLowerCase();
+  const rawAdminPassword = String(process.env.DEFAULT_ADMIN_PASSWORD || '').trim();
+  const adminPasswordHash = hashPassword(rawAdminPassword || 'Admin@123');
+
   if (!force) {
     const existingCount = await db.run(SELECT.one.from(Users).columns('count(*) as cnt'));
     if (existingCount && Number(existingCount.cnt) > 0) {
+      const existingAdmin = await db.run(SELECT.one.from(Users).where({ Role: 'Admin' }));
+      if (!existingAdmin) {
+        await db.run(
+          INSERT.into(Users).entries({
+            ID: '22222222-2222-4222-8222-222222222200',
+            FullName: 'Campus Administrator',
+            Email: adminEmail,
+            PasswordHash: adminPasswordHash,
+            Role: 'Admin',
+            Phone: '+91-98450-10001',
+            ApprovalStatus: 'Approved',
+            IsActive: true
+          })
+        );
+        return { seeded: true, counts: { users: 1 }, reason: 'Restored missing default Admin' };
+      }
       return { seeded: false, reason: 'Database already initialized' };
     }
   }
@@ -95,9 +115,6 @@ async function seedDatabase(force = false) {
   await db.run(INSERT.into(SystemSettings).entries(settings));
 
   // 4. Only ONE Default Administrator Account (No default Student or Staff accounts)
-  const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || 'admin@campusassist.edu').toLowerCase();
-  const adminPasswordHash = hashPassword(process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@123');
-
   const adminUser = {
     ID: '22222222-2222-4222-8222-222222222200',
     FullName: 'Campus Administrator',

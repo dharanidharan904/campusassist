@@ -54,6 +54,7 @@ sap.ui.define([
 
     onLoginSubmit: async function () {
       var m = this.getView().getModel("login");
+      if (m.getProperty("/busy")) return;
       var email = (m.getProperty("/email") || "").trim();
       var password = m.getProperty("/password") || "";
       m.setProperty("/error", "");
@@ -70,7 +71,10 @@ sap.ui.define([
           method: "POST",
           body: JSON.stringify({ email: email, password: password })
         });
-        this._completeLogin(res.user);
+        if (res && res.token) {
+          this.models.setAuthToken(res.token);
+        }
+        await this._completeLogin(res.user);
       } catch (err) {
         m.setProperty("/error", err.message || "Sign in failed.");
       } finally {

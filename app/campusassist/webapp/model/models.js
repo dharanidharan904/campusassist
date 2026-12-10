@@ -4,11 +4,43 @@ sap.ui.define([
 ], function (JSONModel, Device) {
   "use strict";
 
+  var TOKEN_KEY = "campusassist_token";
+  var _memoryToken = null;
+
+  function getAuthToken() {
+    if (_memoryToken) return _memoryToken;
+    try {
+      return window.sessionStorage ? (window.sessionStorage.getItem(TOKEN_KEY) || "") : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function setAuthToken(token) {
+    _memoryToken = token || "";
+    try {
+      if (window.sessionStorage) {
+        if (token) window.sessionStorage.setItem(TOKEN_KEY, token);
+        else window.sessionStorage.removeItem(TOKEN_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function clearAuthToken() {
+    setAuthToken("");
+  }
+
   async function apiFetch(url, options) {
     var opts = Object.assign({
       credentials: "same-origin",
       headers: {}
     }, options || {});
+
+    opts.headers = Object.assign({}, opts.headers);
+    var token = getAuthToken();
+    if (token && !opts.headers["Authorization"]) {
+      opts.headers["Authorization"] = "Bearer " + token;
+    }
 
     if (opts.body && !(opts.body instanceof FormData) && !opts.headers["Content-Type"]) {
       opts.headers["Content-Type"] = "application/json";
@@ -192,6 +224,9 @@ sap.ui.define([
       oModel.setDefaultBindingMode("OneWay");
       return oModel;
     },
+    getAuthToken: getAuthToken,
+    setAuthToken: setAuthToken,
+    clearAuthToken: clearAuthToken,
     apiFetch: apiFetch,
     odataGet: odataGet,
     odataPost: odataPost,

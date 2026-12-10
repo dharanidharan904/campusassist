@@ -91,6 +91,7 @@ sap.ui.define([
       } catch (e) {
         // Proceed with client logout regardless
       }
+      this.models.clearAuthToken();
       var oSession = this.getSessionModel();
       oSession.setProperty("/authenticated", false);
       oSession.setProperty("/user", null);

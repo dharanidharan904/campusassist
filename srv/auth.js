@@ -59,7 +59,8 @@ function extractToken(req) {
 }
 
 function setSessionCookie(req, res, token) {
-  const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https');
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  const isHttps = Boolean(req.secure || forwardedProto === 'https');
   const flags = [
     `${COOKIE_NAME}=${encodeURIComponent(token)}`,
     'Path=/',
@@ -330,7 +331,7 @@ function registerAuthRoutes(app) {
       }
       return res.json({
         user: { ...buildSafeUser(user), DepartmentName: departmentName },
-        authMode: process.env.NODE_ENV === 'production' ? 'SAP XSUAA' : 'Local Development Auth'
+        authMode: process.env.VCAP_SERVICES ? 'SAP XSUAA' : 'Local Session Auth'
       });
     } catch {
       return res.status(401).json({ error: 'Session verification failed.' });

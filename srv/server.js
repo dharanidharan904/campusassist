@@ -370,12 +370,37 @@ function registerCustomRoutes(app) {
   });
 }
 
+if (process.env.CAMPUSASSIST_DB_PATH && (!cds.env.requires?.db || cds.env.requires.db.kind === 'sqlite')) {
+  const resolvedDbPath = path.resolve(process.env.CAMPUSASSIST_DB_PATH);
+  const dbDir = path.dirname(resolvedDbPath);
+  if (!fs.existsSync(dbDir)) {
+    fs.mkdirSync(dbDir, { recursive: true });
+  }
+  cds.env.requires.db = {
+    kind: 'sqlite',
+    credentials: { url: resolvedDbPath }
+  };
+}
+
+async function ensureSqliteSchema() {
+  if (cds.env.requires?.db?.kind !== 'sqlite') return;
+  const db = await cds.connect.to('db');
+  try {
+    await db.run('SELECT 1 FROM campusassist_db_Users LIMIT 1');
+  } catch {
+    const model = await cds.load('*');
+    await cds.deploy(model).to(db);
+    cds.log('campusassist').info('Deployed SQLite schema automatically.');
+  }
+}
+
 cds.on('bootstrap', (app) => {
   registerCustomRoutes(app);
 });
 
 cds.on('served', async () => {
   try {
+    await ensureSqliteSchema();
     const res = await seedDatabase();
     if (res.seeded) {
       cds.log('campusassist').info('Seeded development database:', res.counts);

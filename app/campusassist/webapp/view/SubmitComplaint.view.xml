@@ -1,0 +1,156 @@
+<mvc:View
+  controllerName="campusassist.controller.SubmitComplaint"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.ui.layout.form"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Submit New Complaint" showNavButton="true" navButtonPress=".onNavBack" busy="{sc>/busy}">
+    <content>
+      <VBox class="caPagePad">
+        <VBox class="caCard">
+          <Title text="Report a Campus Issue" titleStyle="H4" class="sapUiTinyMarginBottom" />
+          <Text text="Describe the problem clearly. You can preview AI-assisted triage recommendations before submitting." class="caKpiHint sapUiSmallMarginBottom" />
+
+          <MessageStrip
+            text="{sc>/error}"
+            type="Error"
+            showIcon="true"
+            visible="{= !!${sc>/error} }"
+            class="sapUiSmallMarginBottom" />
+
+          <f:SimpleForm
+            editable="true"
+            layout="ResponsiveGridLayout"
+            labelSpanXL="3"
+            labelSpanL="3"
+            labelSpanM="4"
+            labelSpanS="12"
+            columnsXL="1"
+            columnsL="1"
+            columnsM="1">
+            <f:content>
+              <Label text="Complaint Title" required="true" />
+              <Input
+                value="{sc>/form/Title}"
+                placeholder="e.g. Computer #14 in CSE Lab-2 is not starting"
+                maxLength="160" />
+
+              <Label text="Category" required="true" />
+              <Select selectedKey="{sc>/form/Category}" items="{sc>/categories}">
+                <core:Item key="{sc>CategoryName}" text="{sc>CategoryName}" />
+              </Select>
+
+              <Label text="Campus Building / Location" required="true" />
+              <Input
+                value="{sc>/form/Location}"
+                placeholder="e.g. Academic Block A, Central Library, Hostel Block B"
+                maxLength="120" />
+
+              <Label text="Room / Lab Number" />
+              <Input
+                value="{sc>/form/RoomNumber}"
+                placeholder="e.g. CSE Lab-2, LH-204, Room 312"
+                maxLength="60" />
+
+              <Label text="Priority" required="true" />
+              <Select selectedKey="{sc>/form/Priority}">
+                <core:Item key="Low" text="Low — Minor / Non-urgent" />
+                <core:Item key="Medium" text="Medium — Standard operational issue" />
+                <core:Item key="High" text="High — Blocks class / lab / connectivity" />
+                <core:Item key="Critical" text="Critical — Safety hazard / major outage" />
+              </Select>
+
+              <Label text="Detailed Description" required="true" />
+              <TextArea
+                value="{sc>/form/Description}"
+                rows="5"
+                placeholder="Describe what happened, when it started, and any error symptoms..."
+                maxLength="4000" />
+
+              <Label text="Supporting Photo / File" />
+              <VBox>
+                <HBox alignItems="Center" wrap="Wrap">
+                  <Button
+                    text="Choose Photo / PDF (Camera or Files)"
+                    icon="sap-icon://camera"
+                    press=".onPickFile"
+                    class="sapUiTinyMarginEnd" />
+                  <Button
+                    text="Remove File"
+                    type="Transparent"
+                    icon="sap-icon://delete"
+                    visible="{= !!${sc>/selectedFileName} }"
+                    press=".onClearFile" />
+                </HBox>
+                <Text
+                  text="{= ${sc>/selectedFileName} ? 'Selected: ' + ${sc>/selectedFileName} + ' (' + ${sc>/selectedFileSizeText} + ')' : 'Optional: JPG, PNG, WEBP, PDF, or TXT (max 5 MB). Works with Android camera.' }"
+                  class="caKpiHint sapUiTinyMarginTop" />
+                <core:HTML content="&lt;input type='file' id='caComplaintFileInput' accept='image/*,.pdf,.txt' style='display:none' /&gt;" />
+              </VBox>
+            </f:content>
+          </f:SimpleForm>
+
+          <HBox justifyContent="SpaceBetween" wrap="Wrap" class="sapUiSmallMarginTop">
+            <Button
+              text="Preview AI Classification"
+              icon="sap-icon://ai"
+              type="Default"
+              busy="{sc>/aiBusy}"
+              press=".onPreviewAI"
+              class="sapUiTinyMarginBottom" />
+            <HBox>
+              <Button text="Cancel" type="Transparent" press=".onNavBack" class="sapUiTinyMarginEnd" />
+              <Button
+                text="Submit Complaint"
+                type="Emphasized"
+                icon="sap-icon://paper-plane"
+                press=".onSubmit" />
+            </HBox>
+          </HBox>
+        </VBox>
+
+        <!-- AI Recommendation Preview Panel -->
+        <VBox visible="{= !!${sc>/aiPreview} }" class="caAiPanel">
+          <Toolbar style="Clear">
+            <core:Icon src="sap-icon://ai" color="#0070f2" class="sapUiTinyMarginEnd" />
+            <Title text="AI Triage Recommendation Preview" titleStyle="H5" />
+            <ToolbarSpacer />
+            <ObjectStatus text="{sc>/aiPreview/RecommendationSource}" state="Information" inverted="true" />
+          </Toolbar>
+
+          <HBox wrap="Wrap" class="sapUiSmallMarginTop">
+            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+              <Label text="Suggested Category" />
+              <ObjectStatus text="{sc>/aiPreview/Category}" state="Information" />
+            </VBox>
+            <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+              <Label text="Recommended Department" />
+              <ObjectStatus text="{sc>/aiPreview/Department}" state="Success" />
+            </VBox>
+            <VBox class="sapUiSmallMarginBottom">
+              <Label text="Suggested Priority" />
+              <ObjectStatus
+                text="{sc>/aiPreview/Priority}"
+                state="{path: 'sc>/aiPreview/Priority', formatter: '.formatPriorityState'}" />
+            </VBox>
+          </HBox>
+
+          <Label text="AI Summary" class="sapUiTinyMarginTop" />
+          <Text text="{sc>/aiPreview/Summary}" class="sapUiSmallMarginBottom" />
+
+          <Label text="Suggested Troubleshooting Steps" />
+          <Text text="{sc>/aiPreview/SuggestedSteps}" class="sapUiSmallMarginBottom" />
+
+          <Text text="{sc>/aiPreview/ConfidenceNote}" class="caKpiHint sapUiSmallMarginBottom" />
+
+          <Button
+            text="Apply Suggested Category &amp; Priority"
+            icon="sap-icon://accept"
+            type="Emphasized"
+            press=".onApplyAiSuggestion" />
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

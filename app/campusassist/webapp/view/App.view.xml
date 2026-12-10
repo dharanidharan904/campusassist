@@ -1,0 +1,105 @@
+<mvc:View
+  controllerName="campusassist.controller.App"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:tnt="sap.tnt"
+  xmlns:core="sap.ui.core"
+  displayBlock="true"
+  height="100%">
+
+  <tnt:ToolPage id="toolPage" sideExpanded="{session>/sideExpanded}" height="100%">
+    <tnt:header>
+      <tnt:ToolHeader visible="{session>/authenticated}">
+        <Button
+          id="sideNavToggleBtn"
+          icon="sap-icon://menu2"
+          type="Transparent"
+          tooltip="Toggle Navigation"
+          press=".onToggleSideNav" />
+        <Image src="img/app-icon.svg" width="28px" height="28px" class="sapUiTinyMarginBeginEnd" />
+        <Title text="CampusAssist" titleStyle="H5" />
+        <Text text="SAP BTP Smart Helpdesk" class="sapUiSmallMarginBegin sapUiVisibleOnlyOnDesktop" />
+        <ToolbarSpacer />
+        <ObjectStatus
+          text="{session>/user/Role}"
+          state="{= ${session>/user/Role} === 'Admin' ? 'Error' : (${session>/user/Role} === 'Staff' ? 'Information' : 'Success') }"
+          inverted="true"
+          class="sapUiTinyMarginEnd" />
+        <Button
+          icon="sap-icon://bell"
+          type="Transparent"
+          text="{= ${session>/unreadCount} > 0 ? String(${session>/unreadCount}) : '' }"
+          tooltip="Notifications"
+          press=".onOpenNotifications" />
+        <Button
+          icon="sap-icon://person-placeholder"
+          type="Transparent"
+          text="{= ${device>/system/phone} ? '' : ${session>/user/FullName} }"
+          tooltip="My Profile"
+          press=".onOpenProfile" />
+        <Button
+          icon="sap-icon://log"
+          type="Transparent"
+          tooltip="Sign Out"
+          press=".onLogout" />
+      </tnt:ToolHeader>
+    </tnt:header>
+
+    <tnt:sideContent>
+      <tnt:SideNavigation
+        id="sideNav"
+        visible="{session>/authenticated}"
+        selectedKey="{session>/currentRoute}"
+        itemSelect=".onSideNavSelect">
+        <tnt:NavigationList items="{session>/navItems}">
+          <tnt:NavigationListItem
+            text="{session>text}"
+            icon="{session>icon}"
+            key="{session>key}" />
+        </tnt:NavigationList>
+        <tnt:fixedItem>
+          <tnt:NavigationList>
+            <tnt:NavigationListItem
+              text="Sign Out"
+              icon="sap-icon://log"
+              key="logout" />
+          </tnt:NavigationList>
+        </tnt:fixedItem>
+      </tnt:SideNavigation>
+    </tnt:sideContent>
+
+    <tnt:mainContents>
+      <NavContainer id="mainNavContainer" height="100%" />
+    </tnt:mainContents>
+  </tnt:ToolPage>
+
+  <!-- Android / Mobile Thumb-Friendly Bottom Bar -->
+  <HBox visible="{session>/authenticated}" class="caMobileNav">
+    <Button
+      icon="sap-icon://home"
+      type="Transparent"
+      text="Home"
+      press=".onMobileHome" />
+    <Button
+      icon="sap-icon://add"
+      type="Emphasized"
+      text="Report"
+      visible="{= ${session>/user/Role} === 'Student' }"
+      press=".onMobileSubmit" />
+    <Button
+      icon="sap-icon://list"
+      type="Transparent"
+      text="Tickets"
+      press=".onMobileTickets" />
+    <Button
+      icon="sap-icon://bell"
+      type="Transparent"
+      text="{= ${session>/unreadCount} > 0 ? 'Alerts (' + ${session>/unreadCount} + ')' : 'Alerts' }"
+      press=".onOpenNotifications" />
+    <Button
+      icon="sap-icon://person-placeholder"
+      type="Transparent"
+      text="Profile"
+      press=".onOpenProfile" />
+  </HBox>
+</mvc:View>

@@ -1,0 +1,82 @@
+<mvc:View
+  controllerName="campusassist.controller.AssignedComplaints"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Assigned Complaints" enableScrolling="true" busy="{ac>/busy}">
+    <headerContent>
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <VBox class="caCard">
+          <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBottom">
+            <SearchField
+              value="{ac>/search}"
+              placeholder="Search ticket #, title, student, location..."
+              width="280px"
+              liveChange=".onApplyFilters"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Select selectedKey="{ac>/statusFilter}" change=".onApplyFilters" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <core:Item key="ALL" text="All Statuses" />
+              <core:Item key="Assigned" text="Assigned" />
+              <core:Item key="Under Review" text="Under Review" />
+              <core:Item key="In Progress" text="In Progress" />
+              <core:Item key="Reopened" text="Reopened" />
+              <core:Item key="Resolved" text="Resolved" />
+              <core:Item key="Closed" text="Closed" />
+            </Select>
+            <Select selectedKey="{ac>/priorityFilter}" change=".onApplyFilters" class="sapUiTinyMarginBottom">
+              <core:Item key="ALL" text="All Priorities" />
+              <core:Item key="Critical" text="Critical" />
+              <core:Item key="High" text="High" />
+              <core:Item key="Medium" text="Medium" />
+              <core:Item key="Low" text="Low" />
+            </Select>
+          </HBox>
+
+          <Table items="{ac>/filtered}" noDataText="No assigned complaints match your filter criteria.">
+            <columns>
+              <Column><Text text="Ticket #" /></Column>
+              <Column><Text text="Issue" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Student &amp; Location" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Priority" /></Column>
+              <Column><Text text="Status" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="SLA" /></Column>
+              <Column><Text text="Quick Action" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onOpenDetail">
+                <cells>
+                  <ObjectIdentifier title="{ac>ComplaintNumber}" text="{ac>Category}" />
+                  <Text text="{ac>Title}" />
+                  <ObjectIdentifier title="{ac>StudentName}" text="{= ${ac>Location} + (${ac>RoomNumber} ? ' (' + ${ac>RoomNumber} + ')' : '') }" />
+                  <ObjectStatus text="{ac>Priority}" state="{path: 'ac>Priority', formatter: '.formatPriorityState'}" />
+                  <ObjectStatus text="{ac>Status}" state="{path: 'ac>Status', formatter: '.formatStatusState'}" />
+                  <ObjectStatus
+                    text="{parts: ['ac>DueAt', 'ac>Status'], formatter: '.formatOverdueText'}"
+                    state="{parts: ['ac>DueAt', 'ac>Status'], formatter: '.formatOverdueState'}" />
+                  <HBox>
+                    <Button
+                      text="Start"
+                      size="Compact"
+                      type="Emphasized"
+                      visible="{= ${ac>Status} === 'Assigned' || ${ac>Status} === 'Under Review' || ${ac>Status} === 'Reopened' }"
+                      press=".onQuickStart" />
+                    <Button
+                      text="Details"
+                      size="Compact"
+                      type="Transparent"
+                      visible="{= ${ac>Status} !== 'Assigned' &amp;&amp; ${ac>Status} !== 'Under Review' &amp;&amp; ${ac>Status} !== 'Reopened' }"
+                      press=".onOpenDetail" />
+                  </HBox>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

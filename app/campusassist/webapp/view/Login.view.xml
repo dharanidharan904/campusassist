@@ -1,0 +1,159 @@
+<mvc:View
+  controllerName="campusassist.controller.Login"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page showHeader="false" enableScrolling="true">
+    <content>
+      <VBox class="caLoginBg" alignItems="Center" justifyContent="Center">
+        <HBox class="caLoginShell" renderType="Bare">
+          <!-- Brand Info Column -->
+          <VBox class="caLoginBrandCol">
+            <VBox>
+              <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                <Image src="img/app-icon.svg" width="48px" height="48px" class="sapUiSmallMarginEnd" />
+                <VBox>
+                  <Title text="CampusAssist" titleStyle="H2" />
+                  <Text text="SAP BTP Smart Campus Helpdesk" />
+                </VBox>
+              </HBox>
+              <Text
+                text="Report campus issues, track live resolutions, and collaborate across departments on a secure SAP Fiori Horizon platform."
+                class="caLoginBrandLead sapUiMediumMarginTop sapUiSmallMarginBottom" />
+              <VBox class="sapUiSmallMarginTop">
+                <Text text="AI-assisted category, department &amp; priority triage" class="caFeatureBullet" />
+                <Text text="Verified Student &amp; Staff registration with Admin approval" class="caFeatureBullet" />
+                <Text text="Real-time lifecycle timeline &amp; SLA tracking" class="caFeatureBullet" />
+                <Text text="Desktop &amp; Android Mobile PWA with camera uploads" class="caFeatureBullet" />
+              </VBox>
+            </VBox>
+            <Text text="SAP Business Technology Platform • Secure Campus Portal" class="caLoginBrandFoot sapUiMediumMarginTop" />
+          </VBox>
+
+          <!-- Login / Sign Up Form Column -->
+          <VBox class="caLoginFormCol">
+            <IconTabBar id="authTabBar" selectedKey="{login>/activeTab}" expandable="false">
+              <items>
+                <IconTabFilter key="login" text="Sign In" icon="sap-icon://account">
+                  <VBox class="sapUiSmallMarginTop" renderType="Bare">
+                    <MessageStrip
+                      text="{login>/error}"
+                      type="Error"
+                      showIcon="true"
+                      visible="{= !!${login>/error} }"
+                      class="sapUiSmallMarginBottom" />
+
+                    <MessageStrip
+                      text="{login>/info}"
+                      type="Success"
+                      showIcon="true"
+                      visible="{= !!${login>/info} }"
+                      class="sapUiSmallMarginBottom" />
+
+                    <Label text="Email Address" required="true" />
+                    <Input
+                      value="{login>/email}"
+                      type="Email"
+                      placeholder="Enter your registered email"
+                      submit=".onLoginSubmit"
+                      class="sapUiSmallMarginBottom" />
+
+                    <Label text="Password" required="true" />
+                    <Input
+                      value="{login>/password}"
+                      type="Password"
+                      placeholder="Enter your password"
+                      submit=".onLoginSubmit"
+                      class="sapUiSmallMarginBottom" />
+
+                    <Button
+                      text="Sign In"
+                      type="Emphasized"
+                      width="100%"
+                      icon="sap-icon://log"
+                      busy="{login>/busy}"
+                      press=".onLoginSubmit"
+                      class="sapUiTinyMarginTop" />
+
+                    <Text
+                      text="New student or staff member? Switch to the Register tab to create your account (Admin approval required)."
+                      class="caKpiHint sapUiSmallMarginTop" />
+                  </VBox>
+                </IconTabFilter>
+
+                <IconTabFilter key="register" text="Register" icon="sap-icon://add-employee">
+                  <VBox class="sapUiSmallMarginTop" renderType="Bare">
+                    <MessageStrip
+                      text="{login>/regError}"
+                      type="Error"
+                      showIcon="true"
+                      visible="{= !!${login>/regError} }"
+                      class="sapUiSmallMarginBottom" />
+
+                    <MessageStrip
+                      text="{login>/regSuccess}"
+                      type="Success"
+                      showIcon="true"
+                      visible="{= !!${login>/regSuccess} }"
+                      class="sapUiSmallMarginBottom" />
+
+                    <Label text="Account Type" required="true" />
+                    <SegmentedButton selectedKey="{login>/regRole}" width="100%" class="sapUiSmallMarginBottom">
+                      <items>
+                        <SegmentedButtonItem key="Student" text="Student" icon="sap-icon://study-leave" />
+                        <SegmentedButtonItem key="Staff" text="Staff" icon="sap-icon://employee" />
+                      </items>
+                    </SegmentedButton>
+
+                    <Label text="Full Name" required="true" />
+                    <Input value="{login>/regName}" placeholder="Your full name" class="sapUiTinyMarginBottom" />
+
+                    <Label text="Campus Email" required="true" />
+                    <Input value="{login>/regEmail}" type="Email" placeholder="your.email@campus.edu" class="sapUiTinyMarginBottom" />
+
+                    <Label text="Roll Number" visible="{= ${login>/regRole} === 'Student' }" />
+                    <Input
+                      value="{login>/regRoll}"
+                      placeholder="e.g. CS24B045"
+                      visible="{= ${login>/regRole} === 'Student' }"
+                      class="sapUiTinyMarginBottom" />
+
+                    <Label text="Department" required="true" visible="{= ${login>/regRole} === 'Staff' }" />
+                    <Select
+                      selectedKey="{login>/regDepartmentId}"
+                      items="{login>/departments}"
+                      width="100%"
+                      visible="{= ${login>/regRole} === 'Staff' }"
+                      class="sapUiTinyMarginBottom">
+                      <core:Item key="{login>ID}" text="{login>DepartmentName}" />
+                    </Select>
+
+                    <Label text="Phone Number" />
+                    <Input value="{login>/regPhone}" type="Tel" placeholder="+91-..." class="sapUiTinyMarginBottom" />
+
+                    <Label text="Password (min 6 chars)" required="true" />
+                    <Input
+                      value="{login>/regPassword}"
+                      type="Password"
+                      placeholder="Create a secure password"
+                      submit=".onRegisterSubmit"
+                      class="sapUiSmallMarginBottom" />
+
+                    <Button
+                      text="Submit Registration for Approval"
+                      type="Emphasized"
+                      width="100%"
+                      icon="sap-icon://accept"
+                      busy="{login>/busy}"
+                      press=".onRegisterSubmit" />
+                  </VBox>
+                </IconTabFilter>
+              </items>
+            </IconTabBar>
+          </VBox>
+        </HBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

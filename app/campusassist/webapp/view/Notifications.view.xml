@@ -1,0 +1,35 @@
+<mvc:View
+  controllerName="campusassist.controller.Notifications"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m">
+
+  <Page title="Notification Center" enableScrolling="true" busy="{nt>/busy}">
+    <headerContent>
+      <Button text="Mark All Read" icon="sap-icon://accept" press=".onMarkAllRead" />
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <VBox class="caCard">
+          <SegmentedButton selectedKey="{nt>/filter}" selectionChange=".onFilterChange" class="sapUiSmallMarginBottom">
+            <items>
+              <SegmentedButtonItem key="all" text="All Notifications" />
+              <SegmentedButtonItem key="unread" text="Unread Only" />
+            </items>
+          </SegmentedButton>
+
+          <List items="{nt>/filtered}" noDataText="You are all caught up! No notifications to display.">
+            <NotificationListItem
+              title="{nt>Title}"
+              description="{nt>Message}"
+              datetime="{path: 'nt>CreatedAt', formatter: '.formatDateTime'}"
+              unread="{= !${nt>IsRead} }"
+              priority="{= ${nt>Type} === 'Warning' ? 'High' : (${nt>Type} === 'Success' ? 'Low' : 'Medium') }"
+              showCloseButton="false"
+              press=".onNotificationPress" />
+          </List>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

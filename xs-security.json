@@ -1,0 +1,41 @@
+{
+  "xsappname": "campusassist",
+  "tenant-mode": "dedicated",
+  "description": "CampusAssist - AI-Powered Campus Helpdesk Security Configuration",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Student",
+      "description": "Student role: submit and track own complaints, upload attachments, rate resolutions"
+    },
+    {
+      "name": "$XSAPPNAME.Staff",
+      "description": "Staff role: view and resolve assigned complaints, add progress notes"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Administrator role: full triage, assignment, user/department management, and analytics"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Student",
+      "description": "CampusAssist Student Portal Access",
+      "scope-references": ["$XSAPPNAME.Student"]
+    },
+    {
+      "name": "Staff",
+      "description": "CampusAssist Support Staff Workbench",
+      "scope-references": ["$XSAPPNAME.Staff"]
+    },
+    {
+      "name": "Admin",
+      "description": "CampusAssist System Administrator",
+      "scope-references": ["$XSAPPNAME.Admin"]
+    }
+  ],
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.cfapps.*.hana.ondemand.com/**"
+    ]
+  }
+}

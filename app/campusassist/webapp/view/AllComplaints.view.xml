@@ -1,0 +1,72 @@
+<mvc:View
+  controllerName="campusassist.controller.AllComplaints"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="All Complaints Management" enableScrolling="true" busy="{alc>/busy}">
+    <headerContent>
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <VBox class="caCard">
+          <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBottom">
+            <SearchField
+              value="{alc>/search}"
+              placeholder="Search ticket #, title, student, staff..."
+              width="260px"
+              liveChange=".onApplyFilters"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Select selectedKey="{alc>/statusFilter}" change=".onApplyFilters" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <core:Item key="ALL" text="All Statuses" />
+              <core:Item key="Submitted" text="Submitted" />
+              <core:Item key="Under Review" text="Under Review" />
+              <core:Item key="Assigned" text="Assigned" />
+              <core:Item key="In Progress" text="In Progress" />
+              <core:Item key="Resolved" text="Resolved" />
+              <core:Item key="Closed" text="Closed" />
+              <core:Item key="Reopened" text="Reopened" />
+              <core:Item key="Rejected" text="Rejected" />
+            </Select>
+            <Select selectedKey="{alc>/priorityFilter}" change=".onApplyFilters" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <core:Item key="ALL" text="All Priorities" />
+              <core:Item key="Critical" text="Critical" />
+              <core:Item key="High" text="High" />
+              <core:Item key="Medium" text="Medium" />
+              <core:Item key="Low" text="Low" />
+            </Select>
+            <CheckBox text="Overdue Only" selected="{alc>/overdueOnly}" select=".onApplyFilters" class="sapUiTinyMarginBottom" />
+          </HBox>
+
+          <Table items="{alc>/filtered}" noDataText="No complaints match current filters.">
+            <columns>
+              <Column><Text text="Ticket #" /></Column>
+              <Column><Text text="Issue &amp; AI Triage" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Student" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Dept / Staff" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Priority" /></Column>
+              <Column><Text text="Status" /></Column>
+              <Column><Text text="SLA" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onOpenDetail">
+                <cells>
+                  <ObjectIdentifier title="{alc>ComplaintNumber}" text="{alc>Category}" />
+                  <ObjectIdentifier title="{alc>Title}" text="{= (${alc>AIRecommendationSource} || 'Rule-Based') + ' → ' + (${alc>AIRecommendedDepartment} || '—') }" />
+                  <Text text="{alc>StudentName}" />
+                  <ObjectIdentifier title="{= ${alc>DepartmentName} || 'Unassigned' }" text="{= ${alc>AssignedStaffName} || 'No staff assigned' }" />
+                  <ObjectStatus text="{alc>Priority}" state="{path: 'alc>Priority', formatter: '.formatPriorityState'}" />
+                  <ObjectStatus text="{alc>Status}" state="{path: 'alc>Status', formatter: '.formatStatusState'}" />
+                  <ObjectStatus
+                    text="{parts: ['alc>DueAt', 'alc>Status'], formatter: '.formatOverdueText'}"
+                    state="{parts: ['alc>DueAt', 'alc>Status'], formatter: '.formatOverdueState'}" />
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

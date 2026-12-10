@@ -1,0 +1,9 @@
+node_modules/
+db/*.sqlite
+db/*.sqlite-*
+uploads/
+gen/
+mta_archives/
+.env
+*.log
+.DS_Store

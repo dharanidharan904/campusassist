@@ -1,0 +1,238 @@
+<mvc:View
+  controllerName="campusassist.controller.ComplaintDetail"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core"
+  xmlns:f="sap.ui.layout.form">
+
+  <Page title="{= ${cd>/complaint/ComplaintNumber} ? ${cd>/complaint/ComplaintNumber} + ' — Details' : 'Complaint Details' }"
+        showNavButton="true"
+        navButtonPress=".onNavBack"
+        busy="{cd>/busy}">
+    <headerContent>
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad" visible="{= !!${cd>/complaint/ID} }">
+        <!-- Header Summary Card -->
+        <VBox class="caCard">
+          <HBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+            <VBox>
+              <HBox alignItems="Center" wrap="Wrap" class="sapUiTinyMarginBottom">
+                <Title text="{cd>/complaint/ComplaintNumber}" titleStyle="H4" class="sapUiSmallMarginEnd" />
+                <ObjectStatus
+                  text="{cd>/complaint/Status}"
+                  state="{path: 'cd>/complaint/Status', formatter: '.formatStatusState'}"
+                  inverted="true"
+                  class="sapUiTinyMarginEnd" />
+                <ObjectStatus
+                  text="{cd>/complaint/Priority}"
+                  state="{path: 'cd>/complaint/Priority', formatter: '.formatPriorityState'}"
+                  class="sapUiTinyMarginEnd" />
+                <ObjectStatus
+                  text="{parts: ['cd>/complaint/DueAt', 'cd>/complaint/Status'], formatter: '.formatOverdueText'}"
+                  state="{parts: ['cd>/complaint/DueAt', 'cd>/complaint/Status'], formatter: '.formatOverdueState'}" />
+              </HBox>
+              <Title text="{cd>/complaint/Title}" titleStyle="H3" wrapping="true" />
+            </VBox>
+          </HBox>
+
+          <!-- Role-Adapted Action Buttons -->
+          <HBox wrap="Wrap" class="sapUiSmallMarginTop">
+            <!-- Admin Actions -->
+            <Button
+              text="Assign / Reassign"
+              type="Emphasized"
+              icon="sap-icon://person-placeholder"
+              visible="{= ${session>/user/Role} === 'Admin' &amp;&amp; ${cd>/complaint/Status} !== 'Closed' &amp;&amp; ${cd>/complaint/Status} !== 'Rejected' }"
+              press=".onOpenAssignDialog"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button
+              text="Mark Under Review"
+              icon="sap-icon://inspect"
+              visible="{= ${session>/user/Role} === 'Admin' &amp;&amp; (${cd>/complaint/Status} === 'Submitted' || ${cd>/complaint/Status} === 'Reopened') }"
+              press=".onQuickStatus('Under Review')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button
+              text="Reject"
+              type="Reject"
+              icon="sap-icon://decline"
+              visible="{= ${session>/user/Role} === 'Admin' &amp;&amp; (${cd>/complaint/Status} === 'Submitted' || ${cd>/complaint/Status} === 'Under Review' || ${cd>/complaint/Status} === 'Assigned') }"
+              press=".onOpenStatusReasonDialog('Rejected')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+
+            <!-- Staff Actions -->
+            <Button
+              text="Accept &amp; Start Work"
+              type="Emphasized"
+              icon="sap-icon://begin"
+              visible="{= (${session>/user/Role} === 'Staff' || ${session>/user/Role} === 'Admin') &amp;&amp; (${cd>/complaint/Status} === 'Assigned' || ${cd>/complaint/Status} === 'Under Review' || ${cd>/complaint/Status} === 'Reopened') }"
+              press=".onQuickStatus('In Progress')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button
+              text="Mark Resolved"
+              type="Accept"
+              icon="sap-icon://accept"
+              visible="{= (${session>/user/Role} === 'Staff' || ${session>/user/Role} === 'Admin') &amp;&amp; ${cd>/complaint/Status} === 'In Progress' }"
+              press=".onOpenStatusReasonDialog('Resolved')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button
+              text="Add Progress Note"
+              icon="sap-icon://notes"
+              visible="{= ${session>/user/Role} === 'Staff' || ${session>/user/Role} === 'Admin' }"
+              press=".onOpenNoteDialog('note')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button
+              text="Request More Info"
+              icon="sap-icon://question-mark"
+              visible="{= ${session>/user/Role} === 'Staff' || ${session>/user/Role} === 'Admin' }"
+              press=".onOpenNoteDialog('info')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+
+            <!-- Student & Admin Resolution Confirmation / Reopen -->
+            <Button
+              text="Confirm &amp; Close"
+              type="Accept"
+              icon="sap-icon://complete"
+              visible="{= (${session>/user/Role} === 'Student' || ${session>/user/Role} === 'Admin') &amp;&amp; ${cd>/complaint/Status} === 'Resolved' }"
+              press=".onQuickStatus('Closed')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button
+              text="Reopen Issue"
+              type="Attention"
+              icon="sap-icon://repost"
+              visible="{= ${cd>/complaint/Status} === 'Resolved' || ${cd>/complaint/Status} === 'Closed' || (${session>/user/Role} === 'Admin' &amp;&amp; ${cd>/complaint/Status} === 'Rejected') }"
+              press=".onOpenStatusReasonDialog('Reopened')"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button
+              text="Rate &amp; Give Feedback"
+              type="Emphasized"
+              icon="sap-icon://favorite"
+              visible="{= ${session>/user/Role} === 'Student' &amp;&amp; (${cd>/complaint/Status} === 'Resolved' || ${cd>/complaint/Status} === 'Closed') }"
+              press=".onOpenFeedbackDialog"
+              class="sapUiTinyMarginBottom" />
+          </HBox>
+        </VBox>
+
+        <!-- Details Grid -->
+        <VBox class="caCard">
+          <Title text="Issue Details &amp; Assignment" titleStyle="H5" class="sapUiSmallMarginBottom" />
+          <f:SimpleForm layout="ResponsiveGridLayout" editable="false" labelSpanXL="3" labelSpanL="3" labelSpanM="4" labelSpanS="12" columnsXL="2" columnsL="2" columnsM="1">
+            <f:content>
+              <Label text="Category" />
+              <Text text="{cd>/complaint/Category}" />
+              <Label text="Building / Location" />
+              <Text text="{cd>/complaint/Location}" />
+              <Label text="Room / Area" />
+              <Text text="{= ${cd>/complaint/RoomNumber} || '—' }" />
+              <Label text="Reported By" />
+              <Text text="{= ${cd>/complaint/StudentName} + (${cd>/complaint/StudentRollNumber} ? ' (' + ${cd>/complaint/StudentRollNumber} + ')' : '') }" />
+              <Label text="Assigned Department" />
+              <Text text="{= ${cd>/complaint/DepartmentName} || 'Pending Triage' }" />
+              <Label text="Assigned Staff" />
+              <Text text="{= ${cd>/complaint/AssignedStaffName} || 'Unassigned' }" />
+              <Label text="Created At" />
+              <Text text="{path: 'cd>/complaint/CreatedAt', formatter: '.formatDateTime'}" />
+              <Label text="SLA Target Due" />
+              <Text text="{path: 'cd>/complaint/DueAt', formatter: '.formatDateTime'}" />
+              <Label text="Resolved At" />
+              <Text text="{path: 'cd>/complaint/ResolvedAt', formatter: '.formatDateTime'}" />
+            </f:content>
+          </f:SimpleForm>
+          <Label text="Full Description" class="sapUiSmallMarginTop" />
+          <Text text="{cd>/complaint/Description}" wrapping="true" />
+        </VBox>
+
+        <!-- AI Triage Recommendation Panel -->
+        <VBox class="caAiPanel">
+          <Toolbar style="Clear">
+            <core:Icon src="sap-icon://ai" color="#0070f2" class="sapUiTinyMarginEnd" />
+            <Title text="AI / Rule-Based Triage Insights" titleStyle="H5" />
+            <ToolbarSpacer />
+            <ObjectStatus text="{= ${cd>/complaint/AIRecommendationSource} || 'Rule-Based Recommendation' }" state="Information" inverted="true" class="sapUiTinyMarginEnd" />
+            <ObjectStatus text="{= ${cd>/complaint/AdminDecisionStatus} || 'Pending Review' }" state="{= ${cd>/complaint/AdminDecisionStatus} === 'Admin Approved' ? 'Success' : 'Warning' }" />
+          </Toolbar>
+          <HBox wrap="Wrap" class="sapUiSmallMarginTop">
+            <VBox class="sapUiLargeMarginEnd sapUiTinyMarginBottom">
+              <Label text="Recommended Category" />
+              <Text text="{= ${cd>/complaint/AIRecommendedCategory} || '—' }" />
+            </VBox>
+            <VBox class="sapUiLargeMarginEnd sapUiTinyMarginBottom">
+              <Label text="Recommended Department" />
+              <Text text="{= ${cd>/complaint/AIRecommendedDepartment} || '—' }" />
+            </VBox>
+            <VBox class="sapUiTinyMarginBottom">
+              <Label text="Recommended Priority" />
+              <ObjectStatus text="{= ${cd>/complaint/AIRecommendedPriority} || 'Medium' }" state="{path: 'cd>/complaint/AIRecommendedPriority', formatter: '.formatPriorityState'}" />
+            </VBox>
+          </HBox>
+          <Label text="Summary" class="sapUiTinyMarginTop" />
+          <Text text="{= ${cd>/complaint/AISummary} || '—' }" wrapping="true" class="sapUiTinyMarginBottom" />
+          <Label text="Suggested Resolution Steps" />
+          <Text text="{= ${cd>/complaint/AISuggestedSteps} || '—' }" wrapping="true" />
+        </VBox>
+
+        <!-- Attachments -->
+        <VBox class="caCard">
+          <Toolbar style="Clear">
+            <Title text="Attachments" titleStyle="H5" />
+            <ToolbarSpacer />
+            <Button text="Upload Photo / File" icon="sap-icon://upload" press=".onPickDetailFile" />
+          </Toolbar>
+          <core:HTML content="&lt;input type='file' id='caDetailFileInput' accept='image/*,.pdf,.txt' style='display:none' /&gt;" />
+          <List items="{cd>/attachments}" noDataText="No attachments uploaded for this complaint.">
+            <StandardListItem
+              title="{cd>FileName}"
+              description="{= ${cd>FileType} + ' • ' + ${path: 'cd>FileSize', formatter: '.formatFileSize'} }"
+              info="{path: 'cd>UploadedAt', formatter: '.formatDateTime'}"
+              icon="sap-icon://attachment"
+              type="Active"
+              press=".onDownloadAttachment" />
+          </List>
+        </VBox>
+
+        <!-- Student Feedback Section -->
+        <VBox class="caCard" visible="{= ${cd>/feedbacks/length} > 0 }">
+          <Title text="Student Resolution Feedback" titleStyle="H5" class="sapUiSmallMarginBottom" />
+          <List items="{cd>/feedbacks}">
+            <CustomListItem>
+              <VBox class="sapUiSmallMargin">
+                <HBox alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap">
+                  <RatingIndicator value="{cd>Rating}" maxValue="5" editable="false" />
+                  <ObjectStatus
+                    text="{= ${cd>IsIssueResolved} ? 'Issue Confirmed Resolved' : 'Issue Not Resolved' }"
+                    state="{= ${cd>IsIssueResolved} ? 'Success' : 'Error' }" />
+                </HBox>
+                <Text text="{cd>Comments}" class="sapUiTinyMarginTop" />
+                <Text text="{= 'Submitted on ' + ${path: 'cd>CreatedAt', formatter: '.formatDateTime'} }" class="caKpiHint sapUiTinyMarginTop" />
+              </VBox>
+            </CustomListItem>
+          </List>
+        </VBox>
+
+        <!-- Complaint Lifecycle History -->
+        <VBox class="caCard">
+          <Title text="Status &amp; Audit History" titleStyle="H5" class="sapUiSmallMarginBottom" />
+          <List items="{cd>/history}" noDataText="No history recorded yet.">
+            <CustomListItem>
+              <VBox class="caTimelineItem sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+                <HBox justifyContent="SpaceBetween" wrap="Wrap">
+                  <HBox alignItems="Center">
+                    <ObjectStatus
+                      text="{= (${cd>PreviousStatus} ? ${cd>PreviousStatus} + ' → ' : '') + ${cd>NewStatus} }"
+                      state="{path: 'cd>NewStatus', formatter: '.formatStatusState'}"
+                      class="sapUiTinyMarginEnd" />
+                    <Text text="{= 'by ' + (${cd>UpdatedByName} || 'System') }" class="caKpiHint" />
+                  </HBox>
+                  <Text text="{path: 'cd>CreatedAt', formatter: '.formatDateTime'}" class="caKpiHint" />
+                </HBox>
+                <Text text="{cd>AssignmentChange}" visible="{= !!${cd>AssignmentChange} }" class="sapUiTinyMarginTop" />
+                <Text text="{cd>Comment}" visible="{= !!${cd>Comment} }" wrapping="true" class="sapUiTinyMarginTop" />
+              </VBox>
+            </CustomListItem>
+          </List>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

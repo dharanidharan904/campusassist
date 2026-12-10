@@ -1,0 +1,337 @@
+/* CampusAssist SAP Fiori Horizon + Android Mobile Responsive Styles */
+:root {
+  --ca-primary: #0070f2;
+  --ca-primary-dark: #0057c2;
+  --ca-bg: #f5f6f7;
+  --ca-surface: #ffffff;
+  --ca-border: #e2e8f0;
+  --ca-text: #1d2d3e;
+  --ca-muted: #556b82;
+  --ca-success: #188918;
+  --ca-warning: #df6e0c;
+  --ca-danger: #d20a0a;
+  --ca-radius: 14px;
+  --ca-shadow: 0 2px 10px rgba(29, 45, 62, 0.06);
+}
+
+html, body, .caBody {
+  height: 100%;
+  margin: 0;
+  background: var(--ca-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.caPagePad {
+  padding: 1rem 1.25rem 2.5rem 1.25rem;
+  max-width: 1440px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Hero Welcome Banner */
+.caHeroBanner {
+  background: linear-gradient(135deg, #0070f2 0%, #0a4ea3 65%, #073878 100%);
+  color: #ffffff;
+  border-radius: var(--ca-radius);
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 6px 18px rgba(0, 112, 242, 0.22);
+  overflow: hidden;
+}
+
+.caHeroBanner .sapMFlexItem,
+.caHeroBanner .sapMVBox {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.caHeroBanner .sapMTitle,
+.caHeroBanner .sapMText {
+  color: #ffffff !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+}
+
+.caHeroSubtle {
+  color: rgba(255, 255, 255, 0.88) !important;
+  font-size: 0.92rem;
+}
+
+/* KPI Grid & Cards */
+.caKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.caKpiCard {
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-border);
+  border-radius: var(--ca-radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--ca-shadow);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-top: 4px solid var(--ca-primary);
+}
+
+.caKpiCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(29, 45, 62, 0.1);
+}
+
+.caKpiWarn { border-top-color: var(--ca-warning); }
+.caKpiSuccess { border-top-color: var(--ca-success); }
+.caKpiDanger { border-top-color: var(--ca-danger); }
+.caKpiNeutral { border-top-color: #6b7280; }
+
+.caKpiLabel {
+  color: var(--ca-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.caKpiValue {
+  color: var(--ca-text);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 0.25rem;
+}
+
+.caKpiHint {
+  color: var(--ca-muted);
+  font-size: 0.78rem;
+  margin-top: 0.25rem;
+}
+
+/* Elevated Surface Panels */
+.caCard {
+  background: var(--ca-surface);
+  border: 1px solid var(--ca-border);
+  border-radius: var(--ca-radius);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--ca-shadow);
+  margin-bottom: 1rem;
+}
+
+.caAiPanel {
+  background: linear-gradient(180deg, #f3f8ff 0%, #ffffff 100%);
+  border: 1px solid #bfdbfe;
+  border-left: 5px solid var(--ca-primary);
+  border-radius: var(--ca-radius);
+  padding: 1rem 1.15rem;
+  margin-bottom: 1rem;
+}
+
+/* Login Screen */
+.caLoginBg {
+  min-height: 100%;
+  background: radial-gradient(circle at 12% 18%, #0070f2 0%, #0a3c7d 45%, #eef4fc 100%);
+  padding: 1.5rem 1rem;
+  box-sizing: border-box;
+}
+
+.caLoginShell {
+  max-width: 1020px;
+  width: 100%;
+  margin: 1.25rem auto;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 24px 60px rgba(8, 30, 62, 0.28);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+}
+
+.caLoginBrandCol {
+  background: linear-gradient(160deg, #0064d9 0%, #052654 100%);
+  color: #ffffff;
+  padding: 2.5rem 2.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.caLoginBrandCol h1,
+.caLoginBrandCol p,
+.caLoginBrandCol li,
+.caLoginBrandCol .sapMText,
+.caLoginBrandCol .sapMTitle {
+  color: #ffffff !important;
+}
+
+.caLoginBrandLead {
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.caLoginBrandFoot {
+  color: rgba(255, 255, 255, 0.78) !important;
+  font-size: 0.82rem;
+}
+
+.caLoginFormCol {
+  padding: 2rem 2.25rem;
+  background: #ffffff;
+}
+
+.caFeatureBullet {
+  margin: 0.45rem 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.9rem;
+  color: #ffffff !important;
+}
+
+.caPendingBanner {
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+/* Chart SVG Containers */
+.caChartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.caSvgWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.caTimelineItem {
+  border-left: 3px solid var(--ca-primary);
+  padding-left: 0.85rem;
+  margin: 0.4rem 0;
+}
+
+/* Android & Mobile Bottom Navigation Bar */
+.caMobileNav {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .caLoginShell {
+    grid-template-columns: 1fr;
+    margin: 0.5rem auto;
+  }
+  .caLoginBrandCol {
+    padding: 1.5rem;
+  }
+  .caLoginFormCol {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .caPagePad {
+    padding: 0.75rem 0.75rem 5.5rem 0.75rem;
+  }
+  .caKpiGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+  .caKpiValue {
+    font-size: 1.45rem;
+  }
+  .caChartGrid {
+    grid-template-columns: 1fr;
+  }
+  .caHeroBanner {
+    padding: 1rem;
+  }
+  /* Hide collapsed left icon rail on small Android screens; bottom nav handles quick tabs */
+  .sapTntToolPageAsideCollapsed .sapTntToolPageAside {
+    display: none !important;
+  }
+  .sapTntToolPage:not(.sapTntToolPageAsideCollapsed) .sapTntToolPageAside {
+    position: fixed;
+    top: 3rem;
+    left: 0;
+    bottom: 3.75rem;
+    z-index: 95;
+    box-shadow: 4px 0 18px rgba(15, 23, 42, 0.18);
+  }
+  .caMobileHideText .sapMBtnContent {
+    display: none !important;
+  }
+  /* Native Android-style bottom navigation bar */
+  .caMobileNav {
+    display: flex !important;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    box-sizing: border-box;
+    z-index: 90;
+    background: #ffffff;
+    border-top: 1px solid #cbd5e1;
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.08);
+    padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom)) 0.25rem;
+    justify-content: space-between;
+    align-items: stretch;
+  }
+  .caMobileNav > .sapMFlexItem {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: 20% !important;
+    display: flex !important;
+    padding: 0 2px;
+    box-sizing: border-box;
+  }
+  .caMobileNav .sapMBtn {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 3rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .caMobileNav .sapMBtnInner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0.2rem 0.15rem !important;
+    height: 2.9rem !important;
+    min-height: 2.9rem !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    border-radius: 10px;
+  }
+  .caMobileNav .sapMBtnIcon {
+    margin: 0 0 2px 0 !important;
+    font-size: 1rem !important;
+    line-height: 1.1 !important;
+    width: auto !important;
+  }
+  .caMobileNav .sapMBtnContent {
+    display: block !important;
+    font-size: 0.68rem !important;
+    line-height: 1.15 !important;
+    max-width: 100% !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.caHidden {
+  display: none !important;
+}
+
+.caBadgePill {
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}

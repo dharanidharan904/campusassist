@@ -1,0 +1,72 @@
+<mvc:View
+  controllerName="campusassist.controller.MyComplaints"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="My Complaints" enableScrolling="true" busy="{mc>/busy}">
+    <headerContent>
+      <Button text="New Complaint" type="Emphasized" icon="sap-icon://add" press=".onGoSubmit" />
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <VBox class="caCard">
+          <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBottom">
+            <SearchField
+              value="{mc>/search}"
+              placeholder="Search ticket #, title, or building..."
+              width="280px"
+              liveChange=".onApplyFilters"
+              class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Select selectedKey="{mc>/statusFilter}" change=".onApplyFilters" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <core:Item key="ALL" text="All Statuses" />
+              <core:Item key="Submitted" text="Submitted" />
+              <core:Item key="Under Review" text="Under Review" />
+              <core:Item key="Assigned" text="Assigned" />
+              <core:Item key="In Progress" text="In Progress" />
+              <core:Item key="Resolved" text="Resolved" />
+              <core:Item key="Closed" text="Closed" />
+              <core:Item key="Reopened" text="Reopened" />
+              <core:Item key="Rejected" text="Rejected" />
+            </Select>
+            <Select selectedKey="{mc>/priorityFilter}" change=".onApplyFilters" class="sapUiTinyMarginBottom">
+              <core:Item key="ALL" text="All Priorities" />
+              <core:Item key="Critical" text="Critical" />
+              <core:Item key="High" text="High" />
+              <core:Item key="Medium" text="Medium" />
+              <core:Item key="Low" text="Low" />
+            </Select>
+          </HBox>
+
+          <Table
+            items="{mc>/filtered}"
+            noDataText="No complaints found matching your filters.">
+            <columns>
+              <Column><Text text="Ticket #" /></Column>
+              <Column><Text text="Issue" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Location" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Assigned Dept" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Priority" /></Column>
+              <Column><Text text="Status" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Created" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onOpenDetail">
+                <cells>
+                  <ObjectIdentifier title="{mc>ComplaintNumber}" text="{mc>Category}" />
+                  <Text text="{mc>Title}" />
+                  <Text text="{= ${mc>Location} + (${mc>RoomNumber} ? ' (' + ${mc>RoomNumber} + ')' : '') }" />
+                  <Text text="{= ${mc>DepartmentName} || 'Pending Triage' }" />
+                  <ObjectStatus text="{mc>Priority}" state="{path: 'mc>Priority', formatter: '.formatPriorityState'}" />
+                  <ObjectStatus text="{mc>Status}" state="{path: 'mc>Status', formatter: '.formatStatusState'}" />
+                  <Text text="{path: 'mc>CreatedAt', formatter: '.formatDateTime'}" />
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

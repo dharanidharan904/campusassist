@@ -1,0 +1,148 @@
+<mvc:View
+  controllerName="campusassist.controller.Reports"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Reports, Feedback &amp; Audit Logs" enableScrolling="true" busy="{rp>/busy}">
+    <headerContent>
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <!-- CSV Export Actions -->
+        <VBox class="caCard">
+          <Title text="Export Reports (CSV)" titleStyle="H5" class="sapUiTinyMarginBottom" />
+          <Text text="Download live database reports in formula-safe CSV format for academic review or department auditing." class="caKpiHint sapUiSmallMarginBottom" />
+          <HBox wrap="Wrap">
+            <Button text="All Complaints CSV" icon="sap-icon://excel-attachment" type="Emphasized" press=".onExport('complaints')" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button text="Departments CSV" icon="sap-icon://download" press=".onExport('departments')" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button text="Staff Performance CSV" icon="sap-icon://download" press=".onExport('staff')" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button text="Student Feedback CSV" icon="sap-icon://download" press=".onExport('feedback')" class="sapUiTinyMarginBottom" />
+          </HBox>
+        </VBox>
+
+        <IconTabBar expandable="false" class="caCard">
+          <items>
+            <IconTabFilter text="Department &amp; Category Summary" icon="sap-icon://pie-chart">
+              <Title text="Complaints by Department" titleStyle="H5" class="sapUiSmallMarginBottom" />
+              <Table items="{rp>/stats/ByDepartment}" class="sapUiMediumMarginBottom">
+                <columns>
+                  <Column><Text text="Department" /></Column>
+                  <Column><Text text="Complaint Count" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{rp>Name}" />
+                      <ObjectNumber number="{rp>Count}" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+
+              <Title text="Complaints by Category" titleStyle="H5" class="sapUiSmallMarginBottom" />
+              <Table items="{rp>/stats/ByCategory}">
+                <columns>
+                  <Column><Text text="Category" /></Column>
+                  <Column><Text text="Complaint Count" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{rp>Name}" />
+                      <ObjectNumber number="{rp>Count}" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+
+            <IconTabFilter text="Staff Performance" icon="sap-icon://employee-approvals">
+              <Table items="{rp>/stats/StaffWorkload}" noDataText="No staff data available.">
+                <columns>
+                  <Column><Text text="Staff Member" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Department" /></Column>
+                  <Column><Text text="Assigned" /></Column>
+                  <Column><Text text="Resolved" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Avg Resolution (Hrs)" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{rp>StaffName}" />
+                      <Text text="{rp>DepartmentName}" />
+                      <ObjectNumber number="{rp>TotalAssigned}" />
+                      <ObjectNumber number="{rp>Resolved}" state="Success" />
+                      <Text text="{rp>AvgHours}" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+
+            <IconTabFilter text="Student Feedback" icon="sap-icon://favorite">
+              <HBox class="caKpiGrid" renderType="Bare">
+                <VBox class="caKpiCard caKpiSuccess">
+                  <Text text="Average Rating" class="caKpiLabel" />
+                  <Text text="{= (${rp>/stats/AvgFeedbackRating} || 0) + ' / 5' }" class="caKpiValue" />
+                </VBox>
+                <VBox class="caKpiCard">
+                  <Text text="Total Feedbacks" class="caKpiLabel" />
+                  <Text text="{rp>/stats/FeedbackCount}" class="caKpiValue" />
+                </VBox>
+                <VBox class="caKpiCard">
+                  <Text text="Resolution Confirmed" class="caKpiLabel" />
+                  <Text text="{= (${rp>/stats/ResolvedConfirmationRate} || 0) + '%' }" class="caKpiValue" />
+                </VBox>
+              </HBox>
+              <Table items="{rp>/feedbacks}" noDataText="No student feedback submitted yet.">
+                <columns>
+                  <Column><Text text="Ticket #" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Student" /></Column>
+                  <Column><Text text="Rating" /></Column>
+                  <Column><Text text="Resolved?" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Comments" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectIdentifier title="{rp>ComplaintNumber}" text="{rp>ComplaintTitle}" />
+                      <Text text="{rp>StudentName}" />
+                      <RatingIndicator value="{rp>Rating}" maxValue="5" editable="false" />
+                      <ObjectStatus text="{= ${rp>IsIssueResolved} ? 'Yes' : 'No' }" state="{= ${rp>IsIssueResolved} ? 'Success' : 'Error' }" />
+                      <Text text="{rp>Comments}" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+
+            <IconTabFilter text="Audit Logs" icon="sap-icon://history">
+              <Table items="{rp>/auditLogs}" noDataText="No audit records found.">
+                <columns>
+                  <Column><Text text="Action" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="User" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Entity" /></Column>
+                  <Column><Text text="Details" /></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Timestamp" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectStatus text="{rp>Action}" state="Information" />
+                      <ObjectIdentifier title="{rp>UserName}" text="{rp>UserRole}" />
+                      <Text text="{rp>EntityName}" />
+                      <Text text="{rp>Details}" />
+                      <Text text="{path: 'rp>CreatedAt', formatter: '.formatDateTime'}" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+          </items>
+        </IconTabBar>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

@@ -1,0 +1,162 @@
+<mvc:View
+  controllerName="campusassist.controller.AdminDashboard"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Administrator Analytics Dashboard" enableScrolling="true" busy="{ad>/busy}">
+    <headerContent>
+      <Button text="Manage Complaints" type="Emphasized" icon="sap-icon://table-view" press=".onGoAllComplaints" />
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onApplyFilters" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <!-- Pending Registration Approval Banner -->
+        <MessageStrip
+          text="{= 'You have ' + ${ad>/stats/PendingRegistrationsCount} + ' pending Student/Staff registration request(s) awaiting approval.' }"
+          type="Warning"
+          showIcon="true"
+          visible="{= (${ad>/stats/PendingRegistrationsCount} || 0) > 0 }"
+          class="caPendingBanner">
+          <link>
+            <Link text="Review Pending Registrations" press=".onGoUserApprovals" />
+          </link>
+        </MessageStrip>
+
+        <!-- Filter Bar -->
+        <VBox class="caCard">
+          <Title text="Dashboard Filters (Real Database Metrics)" titleStyle="H5" class="sapUiTinyMarginBottom" />
+          <HBox wrap="Wrap" alignItems="End">
+            <VBox class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <Label text="From Date" />
+              <DatePicker value="{ad>/filters/DateFrom}" valueFormat="yyyy-MM-dd" displayFormat="medium" width="150px" />
+            </VBox>
+            <VBox class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <Label text="To Date" />
+              <DatePicker value="{ad>/filters/DateTo}" valueFormat="yyyy-MM-dd" displayFormat="medium" width="150px" />
+            </VBox>
+            <VBox class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <Label text="Department" />
+              <Select selectedKey="{ad>/filters/DepartmentID}" items="{ad>/departments}" width="175px">
+                <core:Item key="{ad>ID}" text="{ad>DepartmentName}" />
+              </Select>
+            </VBox>
+            <VBox class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <Label text="Category" />
+              <Select selectedKey="{ad>/filters/Category}" items="{ad>/categories}" width="165px">
+                <core:Item key="{ad>CategoryName}" text="{ad>CategoryName}" />
+              </Select>
+            </VBox>
+            <VBox class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <Label text="Priority" />
+              <Select selectedKey="{ad>/filters/Priority}" width="130px">
+                <core:Item key="ALL" text="All Priorities" />
+                <core:Item key="Critical" text="Critical" />
+                <core:Item key="High" text="High" />
+                <core:Item key="Medium" text="Medium" />
+                <core:Item key="Low" text="Low" />
+              </Select>
+            </VBox>
+            <VBox class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+              <Label text="Status" />
+              <Select selectedKey="{ad>/filters/Status}" width="145px">
+                <core:Item key="ALL" text="All Statuses" />
+                <core:Item key="Submitted" text="Submitted" />
+                <core:Item key="Under Review" text="Under Review" />
+                <core:Item key="Assigned" text="Assigned" />
+                <core:Item key="In Progress" text="In Progress" />
+                <core:Item key="Resolved" text="Resolved" />
+                <core:Item key="Closed" text="Closed" />
+                <core:Item key="Reopened" text="Reopened" />
+                <core:Item key="Rejected" text="Rejected" />
+              </Select>
+            </VBox>
+            <HBox class="sapUiTinyMarginBottom">
+              <Button text="Apply" type="Emphasized" press=".onApplyFilters" class="sapUiTinyMarginEnd" />
+              <Button text="Reset" type="Transparent" press=".onResetFilters" />
+            </HBox>
+          </HBox>
+        </VBox>
+
+        <!-- Primary KPI Grid -->
+        <HBox class="caKpiGrid" renderType="Bare">
+          <VBox class="caKpiCard">
+            <Text text="Total Complaints" class="caKpiLabel" />
+            <Text text="{ad>/stats/TotalComplaints}" class="caKpiValue" />
+            <Text text="{= 'Submitted: ' + (${ad>/stats/SubmittedCount} || 0) }" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiWarn">
+            <Text text="Pending Triage / Active" class="caKpiLabel" />
+            <Text text="{ad>/stats/PendingCount}" class="caKpiValue" />
+            <Text text="{= 'Assigned: ' + (${ad>/stats/AssignedCount} || 0) + ' • In Progress: ' + (${ad>/stats/InProgressCount} || 0) }" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiSuccess">
+            <Text text="Resolved &amp; Closed" class="caKpiLabel" />
+            <Text text="{ad>/stats/ResolvedCount}" class="caKpiValue" />
+            <Text text="{= 'Avg Resolution: ' + (${ad>/stats/AvgResolutionHours} || 0) + ' hrs' }" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiDanger">
+            <Text text="Critical &amp; Overdue" class="caKpiLabel" />
+            <Text text="{= (${ad>/stats/CriticalCount} || 0) + ' / ' + (${ad>/stats/OverdueCount} || 0) }" class="caKpiValue" />
+            <Text text="Critical / SLA Overdue" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard">
+            <Text text="Student Satisfaction" class="caKpiLabel" />
+            <Text text="{= (${ad>/stats/AvgFeedbackRating} || 0) + ' / 5' }" class="caKpiValue" />
+            <Text text="{= (${ad>/stats/FeedbackCount} || 0) + ' ratings • ' + (${ad>/stats/ResolvedConfirmationRate} || 0) + '% resolved' }" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiWarn">
+            <Text text="Pending Approvals" class="caKpiLabel" />
+            <Text text="{= ${ad>/stats/PendingRegistrationsCount} || 0 }" class="caKpiValue" />
+            <Text text="New Student / Staff signups" class="caKpiHint" />
+          </VBox>
+        </HBox>
+
+        <!-- Visual Charts -->
+        <HBox class="caChartGrid" renderType="Bare">
+          <VBox class="caCard">
+            <Title text="Complaints by Category" titleStyle="H5" class="sapUiSmallMarginBottom" />
+            <core:HTML content="{ad>/categoryChartSvg}" class="caSvgWrap" />
+          </VBox>
+          <VBox class="caCard">
+            <Title text="Complaints by Department" titleStyle="H5" class="sapUiSmallMarginBottom" />
+            <core:HTML content="{ad>/deptChartSvg}" class="caSvgWrap" />
+          </VBox>
+          <VBox class="caCard">
+            <Title text="Monthly Complaint Trends" titleStyle="H5" class="sapUiSmallMarginBottom" />
+            <core:HTML content="{ad>/monthlyChartSvg}" class="caSvgWrap" />
+          </VBox>
+        </HBox>
+
+        <!-- Staff Workload Table -->
+        <VBox class="caCard">
+          <Title text="Staff Workload &amp; Resolution Performance" titleStyle="H5" class="sapUiSmallMarginBottom" />
+          <Table items="{ad>/stats/StaffWorkload}" noDataText="No active staff members found.">
+            <columns>
+              <Column><Text text="Staff Member" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Department" /></Column>
+              <Column><Text text="Assigned" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Pending" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="In Progress" /></Column>
+              <Column><Text text="Resolved" /></Column>
+              <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Avg Hrs" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem>
+                <cells>
+                  <Text text="{ad>StaffName}" />
+                  <Text text="{ad>DepartmentName}" />
+                  <ObjectNumber number="{ad>TotalAssigned}" />
+                  <ObjectNumber number="{ad>Pending}" state="Warning" />
+                  <ObjectNumber number="{ad>InProgress}" state="Information" />
+                  <ObjectNumber number="{ad>Resolved}" state="Success" />
+                  <Text text="{ad>AvgHours}" />
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

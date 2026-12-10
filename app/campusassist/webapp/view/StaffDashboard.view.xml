@@ -1,0 +1,83 @@
+<mvc:View
+  controllerName="campusassist.controller.StaffDashboard"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Staff Workbench" enableScrolling="true" busy="{st>/busy}">
+    <headerContent>
+      <Button text="View Assigned Queue" type="Emphasized" icon="sap-icon://task" press=".onGoAssigned" />
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <VBox class="caHeroBanner">
+          <Title text="Welcome, {session>/user/FullName}" titleStyle="H3" wrapping="true" />
+          <Text text="{= (${session>/user/DepartmentName} ? ${session>/user/DepartmentName} + ' • ' : '') + 'Manage your assigned tickets, post progress notes, and resolve campus issues.' }" class="caHeroSubtle sapUiTinyMarginTop" />
+        </VBox>
+
+        <HBox class="caKpiGrid" renderType="Bare">
+          <VBox class="caKpiCard">
+            <Text text="Total Assigned" class="caKpiLabel" />
+            <Text text="{st>/stats/TotalComplaints}" class="caKpiValue" />
+            <Text text="All tickets assigned to you" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiWarn">
+            <Text text="Pending Action" class="caKpiLabel" />
+            <Text text="{= (${st>/stats/AssignedCount} || 0) + (${st>/stats/UnderReviewCount} || 0) + (${st>/stats/ReopenedCount} || 0) }" class="caKpiValue" />
+            <Text text="Awaiting acceptance / triage" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard">
+            <Text text="In Progress" class="caKpiLabel" />
+            <Text text="{st>/stats/InProgressCount}" class="caKpiValue" />
+            <Text text="Currently being worked on" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiSuccess">
+            <Text text="Resolved / Closed" class="caKpiLabel" />
+            <Text text="{st>/stats/ResolvedCount}" class="caKpiValue" />
+            <Text text="{= 'Avg: ' + (${st>/stats/AvgResolutionHours} || 0) + ' hrs' }" class="caKpiHint" />
+          </VBox>
+        </HBox>
+
+        <HBox class="caChartGrid" renderType="Bare">
+          <VBox class="caCard">
+            <Title text="Priority-Wise Assigned Workload" titleStyle="H5" class="sapUiSmallMarginBottom" />
+            <core:HTML content="{st>/priorityChartSvg}" class="caSvgWrap" />
+          </VBox>
+          <VBox class="caCard">
+            <Title text="Category Breakdown" titleStyle="H5" class="sapUiSmallMarginBottom" />
+            <core:HTML content="{st>/categoryChartSvg}" class="caSvgWrap" />
+          </VBox>
+        </HBox>
+
+        <VBox class="caCard">
+          <Toolbar style="Clear">
+            <Title text="Active Assigned Tickets" titleStyle="H5" />
+            <ToolbarSpacer />
+            <Button text="Open Full Queue" type="Transparent" press=".onGoAssigned" />
+          </Toolbar>
+          <Table items="{st>/recentAssigned}" noDataText="No complaints currently assigned to you.">
+            <columns>
+              <Column><Text text="Ticket #" /></Column>
+              <Column><Text text="Title" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Location" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Priority" /></Column>
+              <Column><Text text="Status" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onOpenComplaint">
+                <cells>
+                  <ObjectIdentifier title="{st>ComplaintNumber}" text="{st>Category}" />
+                  <Text text="{st>Title}" />
+                  <Text text="{= ${st>Location} + (${st>RoomNumber} ? ' • ' + ${st>RoomNumber} : '') }" />
+                  <ObjectStatus text="{st>Priority}" state="{path: 'st>Priority', formatter: '.formatPriorityState'}" />
+                  <ObjectStatus text="{st>Status}" state="{path: 'st>Status', formatter: '.formatStatusState'}" />
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

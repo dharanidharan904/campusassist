@@ -1,0 +1,117 @@
+<mvc:View
+  controllerName="campusassist.controller.DepartmentManagement"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Departments, Categories &amp; Settings" enableScrolling="true" busy="{dm>/busy}">
+    <headerContent>
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <IconTabBar expandable="false" class="caCard">
+          <items>
+            <!-- Departments Tab -->
+            <IconTabFilter text="Departments" icon="sap-icon://org-chart">
+              <Toolbar style="Clear" class="sapUiTinyMarginBottom">
+                <Title text="Campus Departments &amp; SLAs" titleStyle="H5" />
+                <ToolbarSpacer />
+                <Button text="New Department" type="Emphasized" icon="sap-icon://add" press=".onOpenDepartmentDialog(false)" />
+              </Toolbar>
+              <Table items="{dm>/departments}" noDataText="No departments configured.">
+                <columns>
+                  <Column><Text text="Department" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Description" /></Column>
+                  <Column><Text text="SLA (Hrs)" /></Column>
+                  <Column><Text text="Status" /></Column>
+                  <Column><Text text="Actions" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectIdentifier title="{dm>DepartmentName}" text="{dm>HeadEmail}" />
+                      <Text text="{dm>Description}" />
+                      <Text text="{dm>SLAHours}" />
+                      <ObjectStatus text="{= ${dm>IsActive} ? 'Active' : 'Inactive' }" state="{= ${dm>IsActive} ? 'Success' : 'Error' }" />
+                      <Button text="Edit" size="Compact" press=".onEditDepartment" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+
+            <!-- Categories Tab -->
+            <IconTabFilter text="Categories" icon="sap-icon://tags">
+              <Toolbar style="Clear" class="sapUiTinyMarginBottom">
+                <Title text="Complaint Categories" titleStyle="H5" />
+                <ToolbarSpacer />
+                <Button text="New Category" type="Emphasized" icon="sap-icon://add" press=".onOpenCategoryDialog(false)" />
+              </Toolbar>
+              <Table items="{dm>/categories}" noDataText="No categories configured.">
+                <columns>
+                  <Column><Text text="Category" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Default Department" /></Column>
+                  <Column><Text text="Default Priority" /></Column>
+                  <Column><Text text="Status" /></Column>
+                  <Column><Text text="Actions" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectIdentifier title="{dm>CategoryName}" text="{dm>Description}" />
+                      <Text text="{= ${dm>DefaultDepartmentName} || '—' }" />
+                      <ObjectStatus text="{dm>DefaultPriority}" state="{path: 'dm>DefaultPriority', formatter: '.formatPriorityState'}" />
+                      <ObjectStatus text="{= ${dm>IsActive} ? 'Active' : 'Inactive' }" state="{= ${dm>IsActive} ? 'Success' : 'Error' }" />
+                      <Button text="Edit" size="Compact" press=".onEditCategory" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+
+            <!-- System Settings Tab -->
+            <IconTabFilter text="System Settings" icon="sap-icon://action-settings">
+              <Title text="Platform Configuration" titleStyle="H5" class="sapUiSmallMarginBottom" />
+              <Table items="{dm>/settings}" noDataText="No settings found.">
+                <columns>
+                  <Column><Text text="Setting Key" /></Column>
+                  <Column><Text text="Value" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Description" /></Column>
+                  <Column><Text text="Edit" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{dm>SettingKey}" />
+                      <ObjectStatus text="{dm>SettingValue}" state="Information" />
+                      <Text text="{dm>Description}" />
+                      <Button text="Edit" size="Compact" press=".onEditSetting" />
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+
+            <!-- SAP BTP Integrations Tab -->
+            <IconTabFilter text="SAP BTP Integrations" icon="sap-icon://connected">
+              <Title text="Connected &amp; Fallback Service Status" titleStyle="H5" class="sapUiSmallMarginBottom" />
+              <Text text="Shows real runtime configuration status. Services without BTP credentials transparently operate in local fallback mode." class="caKpiHint sapUiSmallMarginBottom" />
+              <List items="{dm>/integrations}">
+                <ObjectListItem
+                  title="{dm>Name}"
+                  intro="{dm>Mode}"
+                  number="{= ${dm>Configured} ? 'LIVE' : 'LOCAL FALLBACK' }"
+                  numberState="{= ${dm>Configured} ? 'Success' : 'Warning' }">
+                  <attributes>
+                    <ObjectAttribute text="{dm>Details}" />
+                  </attributes>
+                </ObjectListItem>
+              </List>
+            </IconTabFilter>
+          </items>
+        </IconTabBar>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

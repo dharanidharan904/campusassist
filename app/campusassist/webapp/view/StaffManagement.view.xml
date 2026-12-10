@@ -1,0 +1,134 @@
+<mvc:View
+  controllerName="campusassist.controller.StaffManagement"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Registration Approvals &amp; User Management" enableScrolling="true" busy="{sm>/busy}">
+    <headerContent>
+      <Button text="Add User" type="Emphasized" icon="sap-icon://add-employee" press=".onOpenCreateUser" />
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <IconTabBar selectedKey="{sm>/activeTab}" expandable="false" class="caCard">
+          <items>
+            <!-- Pending Approvals Tab -->
+            <IconTabFilter
+              key="pending"
+              text="Pending Approvals"
+              count="{= String(${sm>/pendingUsers/length} || 0) }"
+              icon="sap-icon://pending"
+              iconColor="Critical">
+              <MessageStrip
+                text="Students and Staff who register on the sign-up page cannot log in until an Administrator approves their account here."
+                type="Information"
+                showIcon="true"
+                class="sapUiSmallMarginBottom" />
+              <Table items="{sm>/pendingUsers}" noDataText="No pending registration requests right now.">
+                <columns>
+                  <Column width="26%"><Text text="Applicant" /></Column>
+                  <Column width="13%"><Text text="Requested Role" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Department / Roll #" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Phone" /></Column>
+                  <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Registered At" /></Column>
+                  <Column><Text text="Decision" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <ObjectIdentifier title="{sm>FullName}" text="{sm>Email}" />
+                      <ObjectStatus text="{sm>Role}" state="{= ${sm>Role} === 'Staff' ? 'Information' : 'Success' }" inverted="true" />
+                      <Text text="{= ${sm>DepartmentName} || ${sm>StudentRollNumber} || '—' }" />
+                      <Text text="{= ${sm>Phone} || '—' }" />
+                      <Text text="{path: 'sm>CreatedAt', formatter: '.formatDateTime'}" />
+                      <HBox wrap="Wrap">
+                        <Button
+                          text="Approve"
+                          size="Compact"
+                          type="Accept"
+                          icon="sap-icon://accept"
+                          press=".onApproveUser"
+                          class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+                        <Button
+                          text="Reject"
+                          size="Compact"
+                          type="Reject"
+                          icon="sap-icon://decline"
+                          press=".onRejectUser"
+                          class="sapUiTinyMarginBottom" />
+                      </HBox>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+
+            <!-- All Users Tab -->
+            <IconTabFilter key="all" text="All Users" count="{= String(${sm>/all/length} || 0) }" icon="sap-icon://group">
+              <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBottom">
+                <SearchField
+                  value="{sm>/search}"
+                  placeholder="Search name, email, or roll #..."
+                  width="260px"
+                  liveChange=".onApplyFilters"
+                  class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+                <Select selectedKey="{sm>/roleFilter}" change=".onApplyFilters" class="sapUiTinyMarginEnd sapUiTinyMarginBottom">
+                  <core:Item key="ALL" text="All Roles" />
+                  <core:Item key="Staff" text="Staff" />
+                  <core:Item key="Student" text="Students" />
+                  <core:Item key="Admin" text="Administrators" />
+                </Select>
+                <Select selectedKey="{sm>/approvalFilter}" change=".onApplyFilters" class="sapUiTinyMarginBottom">
+                  <core:Item key="ALL" text="All Approval States" />
+                  <core:Item key="Approved" text="Approved" />
+                  <core:Item key="Pending" text="Pending" />
+                  <core:Item key="Rejected" text="Rejected" />
+                </Select>
+              </HBox>
+
+              <Table items="{sm>/filtered}" noDataText="No users found.">
+                <columns>
+                  <Column><Text text="Name" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Email" /></Column>
+                  <Column><Text text="Role" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Department / Roll #" /></Column>
+                  <Column><Text text="Approval / Active" /></Column>
+                  <Column><Text text="Actions" /></Column>
+                </columns>
+                <items>
+                  <ColumnListItem>
+                    <cells>
+                      <Text text="{sm>FullName}" />
+                      <Text text="{sm>Email}" />
+                      <ObjectStatus text="{sm>Role}" state="{= ${sm>Role} === 'Admin' ? 'Error' : (${sm>Role} === 'Staff' ? 'Information' : 'Success') }" />
+                      <Text text="{= ${sm>DepartmentName} || ${sm>StudentRollNumber} || '—' }" />
+                      <HBox wrap="Wrap">
+                        <ObjectStatus
+                          text="{sm>ApprovalStatus}"
+                          state="{= ${sm>ApprovalStatus} === 'Approved' ? 'Success' : (${sm>ApprovalStatus} === 'Pending' ? 'Warning' : 'Error') }"
+                          class="sapUiTinyMarginEnd" />
+                        <ObjectStatus
+                          text="{= ${sm>IsActive} ? 'Active' : 'Inactive' }"
+                          state="{= ${sm>IsActive} ? 'Success' : 'Error' }" />
+                      </HBox>
+                      <HBox wrap="Wrap">
+                        <Button text="Edit" size="Compact" press=".onOpenEditUser" class="sapUiTinyMarginEnd" />
+                        <Button
+                          text="{= ${sm>IsActive} ? 'Deactivate' : 'Activate' }"
+                          size="Compact"
+                          type="{= ${sm>IsActive} ? 'Reject' : 'Accept' }"
+                          visible="{= ${sm>ApprovalStatus} === 'Approved' }"
+                          press=".onToggleActive" />
+                      </HBox>
+                    </cells>
+                  </ColumnListItem>
+                </items>
+              </Table>
+            </IconTabFilter>
+          </items>
+        </IconTabBar>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

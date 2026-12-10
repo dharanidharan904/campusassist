@@ -1,0 +1,69 @@
+<mvc:View
+  controllerName="campusassist.controller.Profile"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.ui.layout.form">
+
+  <Page title="My Profile" enableScrolling="true" busy="{pr>/busy}">
+    <content>
+      <VBox class="caPagePad">
+        <VBox class="caCard">
+          <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+            <Avatar initials="{pr>/initials}" displaySize="L" backgroundColor="Accent6" class="sapUiSmallMarginEnd" />
+            <VBox>
+              <Title text="{session>/user/FullName}" titleStyle="H4" />
+              <Text text="{session>/user/Email}" class="caKpiHint" />
+              <HBox class="sapUiTinyMarginTop">
+                <ObjectStatus text="{session>/user/Role}" state="Information" inverted="true" class="sapUiTinyMarginEnd" />
+                <ObjectStatus text="{session>/authMode}" state="Success" />
+              </HBox>
+            </VBox>
+          </HBox>
+
+          <f:SimpleForm layout="ResponsiveGridLayout" editable="true" labelSpanXL="3" labelSpanL="3" labelSpanM="4" labelSpanS="12">
+            <f:content>
+              <Label text="Full Name" required="true" />
+              <Input value="{pr>/form/FullName}" />
+
+              <Label text="Email Address" />
+              <Input value="{session>/user/Email}" editable="false" />
+
+              <Label text="Phone Number" />
+              <Input value="{pr>/form/Phone}" type="Tel" />
+
+              <Label text="Student Roll Number" visible="{= ${session>/user/Role} === 'Student' }" />
+              <Input value="{pr>/form/StudentRollNumber}" visible="{= ${session>/user/Role} === 'Student' }" />
+
+              <Label text="Department" visible="{= !!${session>/user/DepartmentName} }" />
+              <Input value="{session>/user/DepartmentName}" editable="false" visible="{= !!${session>/user/DepartmentName} }" />
+            </f:content>
+          </f:SimpleForm>
+
+          <HBox justifyContent="End" class="sapUiSmallMarginTop">
+            <Button text="Save Changes" type="Emphasized" icon="sap-icon://save" press=".onSave" />
+          </HBox>
+        </VBox>
+
+        <VBox class="caCard">
+          <Title text="Change Password" titleStyle="H5" class="sapUiTinyMarginBottom" />
+          <Text text="Update your account password to secure your login." class="caKpiHint sapUiSmallMarginBottom" />
+          <f:SimpleForm layout="ResponsiveGridLayout" editable="true" labelSpanXL="3" labelSpanL="3" labelSpanM="4" labelSpanS="12">
+            <f:content>
+              <Label text="Current Password" required="true" />
+              <Input value="{pr>/pw/CurrentPassword}" type="Password" placeholder="Enter current password" />
+
+              <Label text="New Password (min 6 chars)" required="true" />
+              <Input value="{pr>/pw/NewPassword}" type="Password" placeholder="Enter new password" />
+
+              <Label text="Confirm New Password" required="true" />
+              <Input value="{pr>/pw/ConfirmPassword}" type="Password" placeholder="Re-enter new password" />
+            </f:content>
+          </f:SimpleForm>
+          <HBox justifyContent="End" class="sapUiSmallMarginTop">
+            <Button text="Update Password" type="Emphasized" icon="sap-icon://key" press=".onChangePassword" />
+          </HBox>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

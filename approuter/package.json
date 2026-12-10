@@ -1,0 +1,11 @@
+{
+  "name": "campusassist-approuter",
+  "version": "1.0.0",
+  "description": "SAP BTP AppRouter for CampusAssist",
+  "scripts": {
+    "start": "node node_modules/@sap/approuter/approuter.js"
+  },
+  "dependencies": {
+    "@sap/approuter": "^16.0.0"
+  }
+}

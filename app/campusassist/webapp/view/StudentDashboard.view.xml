@@ -1,0 +1,112 @@
+<mvc:View
+  controllerName="campusassist.controller.StudentDashboard"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+
+  <Page title="Student Dashboard" enableScrolling="true" busy="{sd>/busy}">
+    <headerContent>
+      <Button
+        text="Submit New Complaint"
+        tooltip="Submit New Complaint"
+        type="Emphasized"
+        icon="sap-icon://add"
+        press=".onGoSubmit"
+        class="caMobileHideText" />
+      <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh" />
+    </headerContent>
+    <content>
+      <VBox class="caPagePad">
+        <!-- Welcome Banner -->
+        <VBox class="caHeroBanner">
+          <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap">
+            <VBox>
+              <Title text="Welcome back, {session>/user/FullName}" titleStyle="H3" wrapping="true" />
+              <Text text="Track your campus issues, receive live department updates, and submit new requests in seconds." class="caHeroSubtle sapUiTinyMarginTop" />
+            </VBox>
+            <Button
+              text="Report an Issue"
+              type="Emphasized"
+              icon="sap-icon://add-document"
+              press=".onGoSubmit"
+              class="sapUiTinyMarginTop" />
+          </HBox>
+        </VBox>
+
+        <!-- KPI Summary Cards -->
+        <HBox class="caKpiGrid" renderType="Bare">
+          <VBox class="caKpiCard">
+            <Text text="Total Submitted" class="caKpiLabel" />
+            <Text text="{sd>/stats/TotalComplaints}" class="caKpiValue" />
+            <Text text="All your reported issues" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiWarn">
+            <Text text="Pending / Active" class="caKpiLabel" />
+            <Text text="{sd>/stats/PendingCount}" class="caKpiValue" />
+            <Text text="Under review or in progress" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiSuccess">
+            <Text text="Resolved / Closed" class="caKpiLabel" />
+            <Text text="{sd>/stats/ResolvedCount}" class="caKpiValue" />
+            <Text text="Completed tickets" class="caKpiHint" />
+          </VBox>
+          <VBox class="caKpiCard caKpiNeutral">
+            <Text text="Unread Alerts" class="caKpiLabel" />
+            <Text text="{session>/unreadCount}" class="caKpiValue" />
+            <Text text="Recent status updates" class="caKpiHint" />
+          </VBox>
+        </HBox>
+
+        <!-- Recent Complaints & Notifications -->
+        <VBox class="caCard">
+          <Toolbar style="Clear">
+            <Title text="Recent Complaints" titleStyle="H5" />
+            <ToolbarSpacer />
+            <Button text="View All" type="Transparent" press=".onGoMyComplaints" />
+          </Toolbar>
+          <Table
+            items="{sd>/recentComplaints}"
+            noDataText="You have not submitted any complaints yet. Tap 'Submit New Complaint' to report an issue.">
+            <columns>
+              <Column><Text text="Ticket #" /></Column>
+              <Column><Text text="Title" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Department" /></Column>
+              <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Priority" /></Column>
+              <Column><Text text="Status" /></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onOpenComplaint">
+                <cells>
+                  <ObjectIdentifier title="{sd>ComplaintNumber}" text="{sd>Category}" />
+                  <Text text="{sd>Title}" />
+                  <Text text="{= ${sd>DepartmentName} || 'Pending Triage' }" />
+                  <ObjectStatus text="{sd>Priority}" state="{path: 'sd>Priority', formatter: '.formatPriorityState'}" />
+                  <ObjectStatus text="{sd>Status}" state="{path: 'sd>Status', formatter: '.formatStatusState'}" />
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+        </VBox>
+
+        <VBox class="caCard">
+          <Toolbar style="Clear">
+            <Title text="Latest Notifications" titleStyle="H5" />
+            <ToolbarSpacer />
+            <Button text="Notification Center" type="Transparent" press=".onGoNotifications" />
+          </Toolbar>
+          <List
+            items="{sd>/notifications}"
+            noDataText="No notifications yet.">
+            <NotificationListItem
+              title="{sd>Title}"
+              description="{sd>Message}"
+              datetime="{path: 'sd>CreatedAt', formatter: '.formatDateTime'}"
+              unread="{= !${sd>IsRead} }"
+              showCloseButton="false"
+              press=".onNotificationPress" />
+          </List>
+        </VBox>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>
